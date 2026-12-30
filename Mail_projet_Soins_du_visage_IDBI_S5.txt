@@ -1,0 +1,20 @@
+﻿À     m.kassou1@uae.ac.ma
+Objet     Projet Big Data IDBI S5 | Une routine de soins du visage selon son budget
+
+Bonjour Madame,
+
+Pour notre projet de fin de module, nous souhaitons déterminer quelles routines de soins du visage respectent le budget de l’utilisateur et les indications des fabricants pour son type de peau.
+
+Nous utiliserons le relevé de prix de ChooseMe du 30 novembre 2026, qui compte 3 378 références. Nous le compléterons avec douze fiches de fabricants pour tester la sélection par type de peau et par texture. Nous analyserons les données avec PySpark et Spark SQL, puis présenterons les résultats dans Streamlit.
+
+Vous trouverez en pièce jointe notre fiche de cadrage. Elle précise les données choisies, les indicateurs et la répartition du travail au sein du binôme.
+
+Pourriez-vous nous confirmer que ce sujet et cette démarche conviennent aux attentes du module?
+
+Merci par avance pour votre retour.
+
+Cordialement,
+
+[Prénom NOM 1] et [Prénom NOM 2]
+Bachelor IDBI, semestre 5
+EST Tétouan
