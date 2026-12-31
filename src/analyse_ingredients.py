@@ -8,7 +8,7 @@ df = spark.read.parquet(
 )
 
 correspondants = df.filter(
-    F.col("openbeauty_product_name").isNotNull()
+    F.col("obf_match")
 )
 
 print("\n===== QUALITE DES INGREDIENTS =====")

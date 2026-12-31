@@ -7,18 +7,17 @@ services:
       - type: bind
         source: .
         target: /app
-    command:
-      - /opt/spark/bin/spark-submit
-      - --master
-      - local[2]
-      - --driver-memory
-      - 1g
-      - --conf
-      - spark.ui.enabled=false
-      - --conf
-      - spark.sql.shuffle.partitions=8
-      - /app/src/prepare.py
-      - --input
-      - /app/data/samples/chooseme.csv
-      - --output
-      - /app/data/work/sample
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        case "$$1" in
+          ""|--full|--update|--help)
+            exec /opt/spark/bin/spark-submit --master 'local[2]' --driver-memory 1g \
+              --conf spark.ui.enabled=false --conf spark.sql.shuffle.partitions=8 \
+              /app/src/pipeline.py "$$@"
+            ;;
+          *) exec "$$@" ;;
+        esac
+      - spark
+    command: []

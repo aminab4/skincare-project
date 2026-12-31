@@ -104,7 +104,7 @@ for nom, condition in groupes.items():
 
         F.sum(
             F.when(
-                F.col("openbeauty_product_name").isNotNull(), 1
+                F.col("obf_match"), 1
             ).otherwise(0)
         ).alias("correspondances_openbeauty"),
 

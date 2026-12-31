@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-31",
+  "chooseme": 2791,
+  "retenus": 1925,
+  "exclus": 866,
+  "controle": {
+    "offres_incoherentes": 19,
+    "retenu": 1925,
+    "nom_ou_format": 776,
+    "prix_ou_offres": 71
+  },
+  "candidats": {
+    "nettoyant": 734,
+    "hydratant": 721,
+    "solaire": 470
+  },
+  "fiches": 1947,
+  "gtin": 1925,
+  "correspondances": 362,
+  "taux_pct": 18.81,
+  "textes_joints": 103,
+  "comparables": 537,
+  "nouveaux_candidats": 1388,
+  "prix_modifies": 417,
+  "baisses": 165,
+  "hausses": 252,
+  "offres": 7688,
+  "historique": 32994,
+  "produits_avec_historique": 1172,
+  "routines": 248730580,
+  "prix_distincts": 59624,
+  "minimum": 11.11,
+  "maximum": 744.02,
+  "moyenne": 63.2,
+  "budgets": {
+    "15": 2491,
+    "20": 151171,
+    "25": 1536529
+  },
+  "mode": "local[2]",
+  "shuffle": "8",
+  "secondes": {
+    "preparation": 29.189,
+    "calcul_prix_budgets": 5.557
+  },
+  "total_secondes": 35.762
+}

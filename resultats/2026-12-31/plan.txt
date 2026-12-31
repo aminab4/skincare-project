@@ -1,0 +1,181 @@
+== Physical Plan ==
+AdaptiveSparkPlan (28)
++- HashAggregate (27)
+   +- Exchange (26)
+      +- HashAggregate (25)
+         +- Project (24)
+            +- BroadcastNestedLoopJoin Cross BuildRight (23)
+               :- HashAggregate (16)
+               :  +- Exchange (15)
+               :     +- HashAggregate (14)
+               :        +- Project (13)
+               :           +- BroadcastNestedLoopJoin Cross BuildRight (12)
+               :              :- HashAggregate (5)
+               :              :  +- Exchange (4)
+               :              :     +- HashAggregate (3)
+               :              :        +- Filter (2)
+               :              :           +- Scan parquet  (1)
+               :              +- BroadcastExchange (11)
+               :                 +- HashAggregate (10)
+               :                    +- Exchange (9)
+               :                       +- HashAggregate (8)
+               :                          +- Filter (7)
+               :                             +- Scan parquet  (6)
+               +- BroadcastExchange (22)
+                  +- HashAggregate (21)
+                     +- Exchange (20)
+                        +- HashAggregate (19)
+                           +- Filter (18)
+                              +- Scan parquet  (17)
+
+
+(1) Scan parquet
+Output [2]: [type_recommandation#2884, prix_min#2888]
+Batched: true
+Location: InMemoryFileIndex [file:/app/data/work/choosme/2026-12-31-097ba709ba/catalogue_final_corrige]
+PushedFilters: [IsNotNull(type_recommandation), EqualTo(type_recommandation,gel_nettoyant)]
+ReadSchema: struct<type_recommandation:string,prix_min:decimal(10,2)>
+
+(2) Filter
+Input [2]: [type_recommandation#2884, prix_min#2888]
+Condition : (isnotnull(type_recommandation#2884) AND (type_recommandation#2884 = gel_nettoyant))
+
+(3) HashAggregate
+Input [2]: [type_recommandation#2884, prix_min#2888]
+Keys [2]: [type_recommandation#2884, prix_min#2888]
+Functions [1]: [partial_count(1)]
+Aggregate Attributes [1]: [count#3224L]
+Results [3]: [type_recommandation#2884, prix_min#2888, count#3225L]
+
+(4) Exchange
+Input [3]: [type_recommandation#2884, prix_min#2888, count#3225L]
+Arguments: hashpartitioning(type_recommandation#2884, prix_min#2888, 8), ENSURE_REQUIREMENTS, [plan_id=1617]
+
+(5) HashAggregate
+Input [3]: [type_recommandation#2884, prix_min#2888, count#3225L]
+Keys [2]: [type_recommandation#2884, prix_min#2888]
+Functions [1]: [count(1)]
+Aggregate Attributes [1]: [count(1)#3117L]
+Results [2]: [prix_min#2888, count(1)#3117L AS effectif#3114L]
+
+(6) Scan parquet
+Output [2]: [type_recommandation#3177, prix_min#3181]
+Batched: true
+Location: InMemoryFileIndex [file:/app/data/work/choosme/2026-12-31-097ba709ba/catalogue_final_corrige]
+PushedFilters: [IsNotNull(type_recommandation), EqualTo(type_recommandation,creme_hydratante)]
+ReadSchema: struct<type_recommandation:string,prix_min:decimal(10,2)>
+
+(7) Filter
+Input [2]: [type_recommandation#3177, prix_min#3181]
+Condition : (isnotnull(type_recommandation#3177) AND (type_recommandation#3177 = creme_hydratante))
+
+(8) HashAggregate
+Input [2]: [type_recommandation#3177, prix_min#3181]
+Keys [2]: [type_recommandation#3177, prix_min#3181]
+Functions [1]: [partial_count(1)]
+Aggregate Attributes [1]: [count#3224L]
+Results [3]: [type_recommandation#3177, prix_min#3181, count#3225L]
+
+(9) Exchange
+Input [3]: [type_recommandation#3177, prix_min#3181, count#3225L]
+Arguments: hashpartitioning(type_recommandation#3177, prix_min#3181, 8), ENSURE_REQUIREMENTS, [plan_id=1619]
+
+(10) HashAggregate
+Input [3]: [type_recommandation#3177, prix_min#3181, count#3225L]
+Keys [2]: [type_recommandation#3177, prix_min#3181]
+Functions [1]: [count(1)]
+Aggregate Attributes [1]: [count(1)#3117L]
+Results [2]: [prix_min#3181, count(1)#3117L AS effectif#3120L]
+
+(11) BroadcastExchange
+Input [2]: [prix_min#3181, effectif#3120L]
+Arguments: IdentityBroadcastMode, [plan_id=1622]
+
+(12) BroadcastNestedLoopJoin
+Join type: Cross
+Join condition: None
+
+(13) Project
+Output [3]: [effectif#3114L, effectif#3120L, (prix_min#2888 + prix_min#3181) AS _groupingexpression#3172]
+Input [4]: [prix_min#2888, effectif#3114L, prix_min#3181, effectif#3120L]
+
+(14) HashAggregate
+Input [3]: [effectif#3114L, effectif#3120L, _groupingexpression#3172]
+Keys [1]: [_groupingexpression#3172]
+Functions [1]: [partial_sum((effectif#3114L * effectif#3120L))]
+Aggregate Attributes [1]: [sum#3222L]
+Results [2]: [_groupingexpression#3172, sum#3223L]
+
+(15) Exchange
+Input [2]: [_groupingexpression#3172, sum#3223L]
+Arguments: hashpartitioning(_groupingexpression#3172, 8), ENSURE_REQUIREMENTS, [plan_id=1627]
+
+(16) HashAggregate
+Input [2]: [_groupingexpression#3172, sum#3223L]
+Keys [1]: [_groupingexpression#3172]
+Functions [1]: [sum((effectif#3114L * effectif#3120L))]
+Aggregate Attributes [1]: [sum((effectif#3114L * effectif#3120L))#3124L]
+Results [2]: [_groupingexpression#3172 AS sous_total#3115, sum((effectif#3114L * effectif#3120L))#3124L AS nombre#3116L]
+
+(17) Scan parquet
+Output [2]: [type_recommandation#3200, prix_min#3204]
+Batched: true
+Location: InMemoryFileIndex [file:/app/data/work/choosme/2026-12-31-097ba709ba/catalogue_final_corrige]
+PushedFilters: [IsNotNull(type_recommandation), EqualTo(type_recommandation,ecran_solaire)]
+ReadSchema: struct<type_recommandation:string,prix_min:decimal(10,2)>
+
+(18) Filter
+Input [2]: [type_recommandation#3200, prix_min#3204]
+Condition : (isnotnull(type_recommandation#3200) AND (type_recommandation#3200 = ecran_solaire))
+
+(19) HashAggregate
+Input [2]: [type_recommandation#3200, prix_min#3204]
+Keys [2]: [type_recommandation#3200, prix_min#3204]
+Functions [1]: [partial_count(1)]
+Aggregate Attributes [1]: [count#3224L]
+Results [3]: [type_recommandation#3200, prix_min#3204, count#3225L]
+
+(20) Exchange
+Input [3]: [type_recommandation#3200, prix_min#3204, count#3225L]
+Arguments: hashpartitioning(type_recommandation#3200, prix_min#3204, 8), ENSURE_REQUIREMENTS, [plan_id=1629]
+
+(21) HashAggregate
+Input [3]: [type_recommandation#3200, prix_min#3204, count#3225L]
+Keys [2]: [type_recommandation#3200, prix_min#3204]
+Functions [1]: [count(1)]
+Aggregate Attributes [1]: [count(1)#3117L]
+Results [2]: [prix_min#3204, count(1)#3117L AS effectif#3123L]
+
+(22) BroadcastExchange
+Input [2]: [prix_min#3204, effectif#3123L]
+Arguments: IdentityBroadcastMode, [plan_id=1632]
+
+(23) BroadcastNestedLoopJoin
+Join type: Cross
+Join condition: None
+
+(24) Project
+Output [3]: [nombre#3116L, effectif#3123L, (sous_total#3115 + prix_min#3204) AS _groupingexpression#3173]
+Input [4]: [sous_total#3115, nombre#3116L, prix_min#3204, effectif#3123L]
+
+(25) HashAggregate
+Input [3]: [nombre#3116L, effectif#3123L, _groupingexpression#3173]
+Keys [1]: [_groupingexpression#3173]
+Functions [1]: [partial_sum((nombre#3116L * effectif#3123L))]
+Aggregate Attributes [1]: [sum#3220L]
+Results [2]: [_groupingexpression#3173, sum#3221L]
+
+(26) Exchange
+Input [2]: [_groupingexpression#3173, sum#3221L]
+Arguments: hashpartitioning(_groupingexpression#3173, 8), ENSURE_REQUIREMENTS, [plan_id=1637]
+
+(27) HashAggregate
+Input [2]: [_groupingexpression#3173, sum#3221L]
+Keys [1]: [_groupingexpression#3173]
+Functions [1]: [sum((nombre#3116L * effectif#3123L))]
+Aggregate Attributes [1]: [sum((nombre#3116L * effectif#3123L))#3125L]
+Results [2]: [_groupingexpression#3173 AS prix_total#3111, sum((nombre#3116L * effectif#3123L))#3125L AS nombre#3112L]
+
+(28) AdaptiveSparkPlan
+Output [2]: [prix_total#3111, nombre#3112L]
+Arguments: isFinalPlan=false

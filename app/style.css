@@ -1,0 +1,142 @@
+:root {
+  --ink: #342a29;
+  --muted: #6a5c5c;
+  --rose: #913950;
+  --blush: #f8e9e9;
+  --line: #e9dedc;
+  --serif: Georgia, "Times New Roman", serif;
+}
+[data-testid="stMainBlockContainer"] {
+  max-width: 1280px;
+  padding: 24px 48px 48px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+[data-testid="stHeader"] { background: transparent; height: 0; }
+[data-testid="stToolbar"] { right: 0; }
+.masthead, .budget-label, .total, .total span, .thresholds {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+.masthead { padding: 8px 0 12px; }
+.wordmark { font: 36px/1 var(--serif); letter-spacing: -.04em; color: var(--rose); }
+.wordmark span { font: 16px/1 "Segoe UI", sans-serif; letter-spacing: normal; }
+.masthead nav { display: flex; gap: 32px; }
+.masthead a {
+  color: var(--ink);
+  font-size: 15px;
+  text-decoration: none;
+  transition: color 160ms ease;
+}
+.masthead a:hover { color: var(--rose); text-decoration: underline; text-underline-offset: 4px; }
+.masthead a:focus-visible, button:focus-visible {
+  outline: 2px solid var(--rose);
+  outline-offset: 4px;
+}
+.st-key-studio { background: var(--blush); overflow: hidden; border-radius: 16px; }
+.st-key-controls { padding: 36px 40px; gap: 12px; }
+h1.headline, h2.title { font-family: var(--serif); font-weight: 400; color: var(--ink); padding: 0; margin: 0; }
+h1.headline { font-size: clamp(36px, 4vw, 56px); line-height: 1.08; letter-spacing: -.048em; margin-bottom: 16px; }
+h2.title { font-size: 36px; line-height: 1.12; letter-spacing: -.035em; scroll-margin: 28px; }
+.budget-label { color: var(--muted); font-size: 16px; }
+.budget-label b { font-size: 20px; color: var(--rose); font-weight: 600; }
+.st-key-controls [data-testid="stSliderThumbValue"],
+.st-key-controls [data-testid="stSliderTickBar"] { visibility: hidden; }
+.st-key-controls [data-testid="stSlider"] { padding: 0 4px; }
+.figures { display: grid; grid-template-columns: 1fr 1fr; color: var(--muted); font-size: 14px; }
+.figures div + div { border-left: 1px solid #dfcbcd; padding-left: 32px; }
+.figures strong { display: block; font: 32px/1.12 var(--serif); color: var(--ink); margin-bottom: 4px; }
+.st-key-studio [data-testid="stImage"] {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+  gap: 4px;
+}
+.st-key-studio [data-testid="stImageContainer"] { min-width: 0; width: 100%; }
+.st-key-studio [data-testid="stImage"] img {
+  display: block;
+  width: 100%;
+  height: clamp(324px, 27vw, 360px);
+  border-radius: 0;
+  object-fit: cover;
+}
+.st-key-basket { margin: 20px 0 28px; }
+.st-key-basket [data-testid="stButtonGroup"] button {
+  height: 40px;
+  font-weight: 400;
+  border-color: var(--line);
+  transition: background-color 160ms ease, color 160ms ease;
+}
+.st-key-basket [data-testid="stButtonGroup"] button[aria-pressed="true"],
+.st-key-basket [data-testid="stButtonGroup"] button[kind*="Active"] {
+  background: var(--rose);
+  color: white;
+  border-color: var(--rose);
+}
+ul.products { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
+.products li.product {
+  display: grid;
+  grid-template-columns: 18% minmax(0, 1fr) 16% 96px;
+  align-items: center;
+  gap: 24px;
+  padding: 16px 0;
+  margin: 0;
+  border-bottom: 1px solid var(--line);
+  min-height: 88px;
+  font-size: 15px;
+}
+.step { color: var(--rose); font: 22px/1.2 var(--serif); }
+.reference, .retailer { color: var(--muted); overflow-wrap: anywhere; }
+.reference strong { display: block; color: var(--ink); font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+.price { text-align: right; font-size: 18px; font-weight: 500; }
+.total { padding: 16px 0 0; color: var(--muted); font-size: 15px; }
+.total b { color: var(--ink); font-weight: 500; }
+.total strong { font: 32px/1.2 var(--serif); color: var(--rose); }
+[data-testid="stExpander"] details { border-color: var(--line); border-radius: 8px; }
+.thresholds { margin-bottom: 8px; }
+.thresholds div { flex: 1; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 12px 16px; background: #f8f3f2; border-radius: 8px; }
+.thresholds b { font-weight: 500; }
+.thresholds span { color: var(--rose); font: 20px/1.2 var(--serif); }
+@media (max-width: 1000px) {
+  [data-testid="stMainBlockContainer"] { padding: 24px; }
+  .st-key-controls { padding: 24px; }
+  .figures div + div { padding-left: 16px; }
+  .products li.product { grid-template-columns: 20% minmax(0, 1fr) 16% 80px; gap: 16px; }
+  .thresholds div { flex-direction: column; }
+}
+@media (max-width: 760px) {
+  [data-testid="stMainBlockContainer"] { padding: 24px 16px; }
+  .masthead { padding: 4px 0; }
+  .masthead nav { gap: 16px; }
+  .masthead nav a { font-size: 13px; }
+  .masthead nav a:first-child { display: none; }
+  .wordmark { font-size: 28px; }
+  .wordmark span { font-size: 13px; }
+  .st-key-studio [data-testid="stColumn"], .st-key-basket [data-testid="stColumn"] { width: 100%; flex: 1 1 100%; min-width: 100%; }
+  .st-key-controls { padding: 24px 20px; gap: 8px; }
+  h1.headline { font-size: clamp(32px, 9vw, 40px); margin-bottom: 12px; }
+  .figures { font-size: 13px; }
+  .figures strong { font-size: 28px; }
+  .st-key-studio [data-testid="stImage"] img { height: clamp(140px, 40vw, 240px); }
+  .st-key-basket { margin: 12px 0 16px; }
+  h2.title { font-size: 28px; }
+  .st-key-basket [data-testid="stButtonGroup"] button { padding-inline: 4px; min-width: 0; }
+  .st-key-basket [data-testid="stButtonGroup"] button p { font-size: 13px; }
+  .products li.product { grid-template-columns: minmax(0,1fr) auto; gap: 4px 8px; font-size: 14px; }
+  .step { font-size: 20px; }
+  .price { grid-row: 1; grid-column: 2; font-size: 16px; }
+  .reference, .retailer { grid-column: 1 / -1; }
+  .reference strong { display: inline; margin-right: 8px; font-size: 14px; }
+  .retailer { font-size: 13px; }
+  .total { font-size: 13px; }
+  .total span { flex-direction: column; gap: 4px; align-items: flex-start; }
+  .total span:last-child { align-items: flex-end; }
+  .total b, .total strong { font: 24px/1.2 var(--serif); }
+  .thresholds { flex-direction: column; gap: 4px; align-items: stretch; }
+  .thresholds div { flex-direction: row; }
+}
+
+.product .source-link { display: block; color: var(--rose); text-underline-offset: 3px; }
+.st-key-controls [data-testid="stNumberInput"] input { font-size: 20px; color: var(--rose); }

@@ -18,14 +18,14 @@ print("Nombre de GTIN distincts :", catalogue.select("gtin14").distinct().count(
 print("\n===== CONTROLE DES CORRESPONDANCES =====")
 catalogue.groupBy(
     F.when(
-        F.col("openbeauty_product_name").isNotNull(),
+        F.col("obf_match"),
         "Correspondance"
     ).otherwise("Sans correspondance").alias("statut")
 ).count().show()
 
 print("\n===== EXEMPLES DES PRODUITS CORRESPONDANTS =====")
 catalogue.filter(
-    F.col("openbeauty_product_name").isNotNull()
+    F.col("obf_match")
 ).select(
     "produit",
     "marque",
@@ -37,7 +37,7 @@ catalogue.filter(
 
 print("\n===== EXEMPLES DES PRODUITS NON CORRESPONDANTS =====")
 catalogue.filter(
-    F.col("openbeauty_product_name").isNull()
+    ~F.col("obf_match")
 ).select(
     "produit",
     "marque",

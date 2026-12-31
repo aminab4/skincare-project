@@ -1,119 +1,41 @@
-﻿from pyspark.sql import SparkSession
-from pyspark.sql import functions as F
+from pathlib import Path
 
-spark = SparkSession.builder.appName("JoinSkincareDatasets").getOrCreate()
+from pyspark.sql import SparkSession, functions as F
 
-# 1. Lire les deux datasets
-chooseme = (
-    spark.read
-    .option("header", True)
-    .option("sep", ";")
-    .option("encoding", "UTF-8")
-    .csv("/app/data/raw/chooseme_2026-11-30.csv")
-)
 
-openbeauty = spark.read.parquet("/app/data/work/openbeauty/products.parquet")
-ingredients = spark.read.parquet("/app/data/work/openbeauty/ingredients.parquet")
+def join_catalog(spark, catalog, beauty_dir, output):
+    products = spark.read.parquet(str(beauty_dir / "products.parquet"))
+    ingredients = spark.read.parquet(str(beauty_dir / "ingredients.parquet"))
+    valid = products.filter("gtin14 IS NOT NULL")
+    if valid.groupBy("gtin14").count().where("count > 1").take(1):
+        raise ValueError("Plusieurs fiches Open Beauty Facts pour un GTIN.")
 
-# 2. Normaliser les codes-barres au format GTIN-14
-def normalize_gtin(column):
-    digits = F.regexp_replace(F.trim(column), r"[^0-9]", "")
-    return (
-        F.when(
-            F.length(digits).isin(8, 12, 13, 14),
-            F.lpad(digits, 14, "0")
-        )
-        .otherwise(F.lit(None).cast("string"))
+    prices = catalog.selectExpr(
+        "gtin", "gtin AS gtin14", "product_name AS produit", "brand AS marque",
+        "category AS categorie", "subcategory AS sous_categorie", "package_size AS contenance",
+        "price_min_eur AS prix_min", "price_median_eur AS prix_median",
+        "price_max_eur AS prix_max", "lowest_price_retailer AS enseigne_moins_chere",
+        "observed_date AS date_releve",
     )
-
-chooseme = chooseme.withColumn("gtin14", normalize_gtin(F.col("gtin")))
-openbeauty = openbeauty.withColumn("gtin14", normalize_gtin(F.col("gtin14")))
-ingredients = ingredients.withColumn("gtin14", normalize_gtin(F.col("gtin14")))
-
-# 3. Vérifier l'unicité des clés dans Open Beauty Facts
-duplicates = (
-    openbeauty
-    .filter(F.col("gtin14").isNotNull())
-    .groupBy("gtin14")
-    .count()
-    .filter(F.col("count") > 1)
-    .count()
-)
-
-if duplicates > 0:
-    raise ValueError(
-        f"Open Beauty Facts contient {duplicates} codes-barres dupliqués. "
-        "La jointure doit être vérifiée avant de continuer."
+    # Une fiche sans nom reste une correspondance par code-barres.
+    facts = valid.select(
+        "gtin14", F.lit(True).alias("obf_match"),
+        F.coalesce("product_name", "product_name_fr", "product_name_en").alias("openbeauty_product_name"),
+        F.coalesce("ingredients_text_fr", "ingredients_text", "ingredients_text_en").alias("ingredients_text"),
+        "ingredients_text_fr", "ingredients_text_en", "brands", "categories", "product_type",
     )
+    enriched = prices.join(facts, "gtin14", "left").fillna(False, ["obf_match"])
+    enriched.write.mode("overwrite").parquet(str(output / "catalogue_enriched"))
+    detail = prices.select(
+        "gtin14", "produit", "marque", "categorie", "prix_min", "prix_median"
+    ).join(ingredients.drop("product_name"), "gtin14")
+    detail.write.mode("overwrite").parquet(str(output / "detail_ingredients"))
+    return spark.read.parquet(str(output / "catalogue_enriched"))
 
-# 4. Préparer les colonnes Open Beauty Facts
-openbeauty_selected = openbeauty.select(
-    "gtin14",
-    F.col("product_name").alias("openbeauty_product_name"),
-    "brands",
-    "categories",
-    "ingredients_text",
-    "ingredients_text_fr",
-    "ingredients_text_en",
-    "product_type"
-)
 
-# 5. Jointure gauche : conserver tous les produits ChooseMe
-catalogue = chooseme.join(
-    openbeauty_selected,
-    on="gtin14",
-    how="left"
-)
-
-# 6. Créer le détail des ingrédients
-ingredients_selected = ingredients.select(
-    "gtin14",
-    "ingredient_id",
-    "ingredient_name",
-    "ingredient_percent",
-    "vegan",
-    "vegetarian",
-    "from_palm_oil"
-)
-
-detail_ingredients = chooseme.select(
-    "gtin14", "produit", "marque", "categorie", "prix_min", "prix_median"
-).join(
-    ingredients_selected,
-    on="gtin14",
-    how="inner"
-)
-
-# 7. Calculer les statistiques de correspondance
-total_chooseme = chooseme.count()
-valid_keys = chooseme.filter(F.col("gtin14").isNotNull()).count()
-matched = catalogue.filter(F.col("openbeauty_product_name").isNotNull()).count()
-unmatched = catalogue.filter(F.col("openbeauty_product_name").isNull()).count()
-
-print("\n===== RESULTATS DE LA JOINTURE =====")
-print(f"Produits ChooseMe : {total_chooseme}")
-print(f"Produits avec GTIN valide : {valid_keys}")
-print(f"Produits correspondants : {matched}")
-print(f"Produits sans correspondance : {unmatched}")
-
-if total_chooseme > 0:
-    print(f"Taux de correspondance : {matched / total_chooseme * 100:.2f}%")
-
-print("\n===== EXEMPLES DU CATALOGUE ENRICHI =====")
-catalogue.show(10, truncate=False)
-
-print("\n===== EXEMPLES DES INGREDIENTS =====")
-detail_ingredients.show(10, truncate=False)
-
-# 8. Exporter les résultats en Parquet
-catalogue.write.mode("overwrite").parquet(
-    "/app/data/work/joined/catalogue_enriched"
-)
-
-detail_ingredients.write.mode("overwrite").parquet(
-    "/app/data/work/joined/detail_ingredients"
-)
-
-print("\nExport terminé avec succès.")
-
-spark.stop()
+if __name__ == "__main__":
+    spark = SparkSession.builder.appName("Jointure des catalogues").getOrCreate()
+    work = Path("/app/data/work")
+    catalog = spark.read.parquet(str(work / "full/catalog.parquet"))
+    join_catalog(spark, catalog, work / "openbeauty", work / "joined").groupBy("obf_match").count().show()
+    spark.stop()
